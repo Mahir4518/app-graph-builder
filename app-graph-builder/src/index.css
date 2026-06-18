@@ -1,0 +1,176 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root,
+  .dark {
+    /* ── Core palette ─────────────────────────────────────────── */
+    --background:    222 16%  6%;   /* deepest, used for canvas */
+    --foreground:    220  9% 92%;
+
+    /* Three-step surface scale (each ~2-3% lighter) */
+    --surface-1:     222 14%  9%;   /* panel backgrounds        */
+    --surface-2:     222 12% 12%;   /* raised cards / nodes     */
+    --surface-3:     222 10% 16%;   /* hover / input fill       */
+
+    /* Keep card mapped to surface-2 so existing bg-card still works */
+    --card:          222 12% 12%;
+    --card-foreground: 220 9% 92%;
+
+    /* Pink signature accent (unchanged hue, slightly tighter) */
+    --primary:       338 90% 64%;
+    --primary-foreground: 0 0% 100%;
+
+    /* Status colors — desaturated, used sparingly */
+    --success:       152 45% 42%;
+    --warning:       40  55% 50%;
+    --danger:        0   55% 52%;
+
+    /* Existing semantic tokens — keep referencing these in components */
+    --muted:         222 10% 15%;
+    --muted-foreground: 220 7% 52%;
+    --accent:        222 10% 17%;
+    --accent-foreground: 220 9% 92%;
+    --destructive:   0   55% 52%;
+    --destructive-foreground: 0 0% 98%;
+
+    /* Borders and inputs */
+    --border:        222 10% 18%;
+    --border-subtle: 222 10% 14%;   /* very quiet separator  */
+    --input:         222 10% 17%;
+    --ring:          338 90% 64%;
+
+    /* Elevation: one recipe used everywhere */
+    --shadow-sm:     0 1px  2px hsla(222,20%,3%,.35), 0 0 0 1px hsl(var(--border));
+    --shadow-md:     0 4px 12px hsla(222,20%,3%,.50), 0 0 0 1px hsl(var(--border));
+    --shadow-node:   0 2px  8px hsla(222,20%,3%,.45), 0 0 0 1px hsl(var(--border));
+
+    --radius: 0.5rem;
+  }
+}
+
+/* ── Typography foundation ───────────────────────────────────── */
+@layer base {
+  * { @apply border-border; }
+
+  html {
+    font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body { @apply bg-background text-foreground; }
+
+  /* Monospace — used for IDs, metrics, region codes */
+  .font-mono, code, kbd {
+    font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, monospace;
+  }
+}
+
+/* ── Type scale ─────────────────────────────────────────────── */
+/*
+  t-2xs  10px  · node metric values, badges
+  t-xs   11px  · labels, section headers
+  t-sm   12px  · body small, list items
+  t-base 13px  · panel body, inspector fields
+  t-md   14px  · topbar title, headings
+  t-lg   16px  · large headings
+*/
+@layer utilities {
+  .t-2xs  { font-size: 0.625rem; line-height: 1rem;    } /* 10px */
+  .t-xs   { font-size: 0.6875rem; line-height: 1rem;   } /* 11px */
+  .t-sm   { font-size: 0.75rem;  line-height: 1.125rem;} /* 12px */
+  .t-base { font-size: 0.8125rem; line-height: 1.25rem;} /* 13px */
+  .t-md   { font-size: 0.875rem;  line-height: 1.375rem;} /* 14px */
+  .t-lg   { font-size: 1rem;      line-height: 1.5rem; } /* 16px */
+}
+
+/* ── Surface utilities ───────────────────────────────────────── */
+@layer utilities {
+  .bg-surface-1 { background-color: hsl(var(--surface-1)); }
+  .bg-surface-2 { background-color: hsl(var(--surface-2)); }
+  .bg-surface-3 { background-color: hsl(var(--surface-3)); }
+  .border-subtle { border-color: hsl(var(--border-subtle)); }
+  .shadow-node    { box-shadow: var(--shadow-node); }
+  .shadow-panel   { box-shadow: var(--shadow-md); }
+}
+
+/* ── Live-tick animation (signature detail) ─────────────────── */
+@keyframes tick-in {
+  0%   { opacity: 0.4; transform: translateY(2px); }
+  100% { opacity: 1;   transform: translateY(0); }
+}
+.animate-tick {
+  animation: tick-in 200ms ease-out both;
+}
+
+/* ── Status dot pulse ────────────────────────────────────────── */
+@keyframes status-ping {
+  75%, 100% { transform: scale(2); opacity: 0; }
+}
+.animate-status-ping {
+  animation: status-ping 1.8s cubic-bezier(0,0,0.2,1) infinite;
+}
+
+/* ── ReactFlow overrides ─────────────────────────────────────── */
+.react-flow__attribution { display: none; }
+
+/* Canvas background respects the deepest surface */
+.react-flow__pane { background-color: hsl(var(--background)); }
+
+/* Edge stroke — refined, consistent */
+.react-flow__edge-path {
+  stroke: hsl(var(--border));
+  stroke-width: 1.5;
+  transition: stroke 150ms;
+}
+.react-flow__edge.selected .react-flow__edge-path,
+.react-flow__edge:hover .react-flow__edge-path {
+  stroke: hsl(var(--primary) / 0.7);
+}
+
+/* Controls widget */
+.react-flow__controls {
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  background: hsl(var(--surface-1));
+}
+.react-flow__controls-button {
+  background: hsl(var(--surface-1));
+  border-bottom: 1px solid hsl(var(--border));
+  color: hsl(var(--muted-foreground));
+  transition: background 150ms, color 150ms;
+  width: 28px;
+  height: 28px;
+}
+.react-flow__controls-button:hover {
+  background: hsl(var(--surface-3));
+  color: hsl(var(--foreground));
+}
+.react-flow__controls-button:last-child { border-bottom: none; }
+.react-flow__controls-button svg { width: 12px; height: 12px; }
+
+/* Node selection ring */
+.react-flow__node.selected > * {
+  outline: none;
+}
+
+/* Handle dots */
+.react-flow__handle {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1.5px solid hsl(var(--border));
+  background: hsl(var(--surface-2));
+  transition: background 150ms, border-color 150ms, transform 150ms;
+}
+.react-flow__handle:hover {
+  background: hsl(var(--primary) / 0.8);
+  border-color: hsl(var(--primary));
+  transform: scale(1.25);
+}
